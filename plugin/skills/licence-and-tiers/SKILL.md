@@ -9,7 +9,7 @@ Every record carries a licence and a `commercialUse` flag with its provenance. R
 
 ## Commercial use
 
-- `commercialUse=false` content (for example some offshore-jurisdiction sources) is free-tier only. Paid tiers never receive it, and some MCP search tools leave it out for every tier, so its absence from results is expected, not an error. If a result does carry that flag, tell the user it may not be reused commercially, and name the licence and attribution the tool returned.
+- `commercialUse=false` content (for example some offshore-jurisdiction sources) is free-tier only. Free-tier accounts receive it on every surface; paid tiers never do, so on a paid plan its absence from results is expected, not an error. If a result does carry that flag, tell the user it may not be reused commercially, and name the licence and attribution the tool returned.
 - `commercialUse=true` content is public-domain or openly licensed (for example US statutes and court opinions). Still give the source URL and attribution when the tool returns one.
 - If the user wants to reuse text commercially and the flag or licence is missing from the result, say you cannot confirm it. Do not assume it is free to reuse.
 - Do not suggest ways around a licence fence, and do not copy fenced text from elsewhere to fill a gap.
