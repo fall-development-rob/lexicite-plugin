@@ -1,0 +1,797 @@
+[
+ {
+  "name": "lexicite_classify_system",
+  "description": "Classify an AI system under a legislation framework (e.g. EU AI Act). Returns risk level, matched category, relevant articles, and next steps.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "legislationId": {
+     "type": "string",
+     "default": "eu-ai-act",
+     "description": "Legislation identifier"
+    },
+    "description": {
+     "type": "string",
+     "description": "Description of the AI system"
+    },
+    "useCase": {
+     "type": "string",
+     "description": "Specific use case of the AI system"
+    },
+    "role": {
+     "type": "string",
+     "enum": [
+      "provider",
+      "deployer",
+      "unknown"
+     ],
+     "description": "Role of the organisation with respect to the AI system"
+    },
+    "signals": {
+     "type": "object",
+     "additionalProperties": {},
+     "description": "Signal-based classification inputs"
+    }
+   },
+   "required": [
+    "role"
+   ],
+   "additionalProperties": false,
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
+  }
+ },
+ {
+  "name": "lexicite_get_obligations",
+  "description": "Get compliance obligations filtered by legislation, role, and risk level.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "legislationId": {
+     "type": "string",
+     "description": "Legislation identifier"
+    },
+    "role": {
+     "type": "string",
+     "description": "Role (e.g. provider, deployer)"
+    },
+    "riskLevel": {
+     "type": "string",
+     "description": "Risk level (e.g. high, limited, minimal)"
+    }
+   },
+   "required": [
+    "legislationId"
+   ],
+   "additionalProperties": false,
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
+  }
+ },
+ {
+  "name": "lexicite_calculate_penalty",
+  "description": "Calculate potential penalty/fine for a specific violation type under a legislation.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "legislationId": {
+     "type": "string",
+     "description": "Legislation identifier"
+    },
+    "violationType": {
+     "type": "string",
+     "description": "Type of violation"
+    },
+    "annualTurnoverEur": {
+     "type": "number",
+     "description": "Annual global turnover in EUR"
+    },
+    "isSme": {
+     "type": "boolean",
+     "default": false,
+     "description": "Whether the organisation is an SME"
+    }
+   },
+   "required": [
+    "legislationId",
+    "violationType",
+    "annualTurnoverEur"
+   ],
+   "additionalProperties": false,
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
+  }
+ },
+ {
+  "name": "lexicite_search_knowledge",
+  "description": "Semantic search across the legislation knowledge base. Search articles, obligations, FAQs, or risk categories.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "legislationId": {
+     "type": "string",
+     "description": "Legislation identifier"
+    },
+    "query": {
+     "type": "string",
+     "description": "Natural language search query"
+    },
+    "limit": {
+     "type": "number",
+     "default": 5,
+     "description": "Maximum number of results"
+    },
+    "entityType": {
+     "type": "string",
+     "enum": [
+      "article",
+      "obligation",
+      "faq",
+      "risk-category"
+     ],
+     "description": "Type of entity to search"
+    }
+   },
+   "required": [
+    "legislationId",
+    "query",
+    "entityType"
+   ],
+   "additionalProperties": false,
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
+  }
+ },
+ {
+  "name": "lexicite_get_article",
+  "description": "Retrieve a specific article by number from a legislation.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "legislationId": {
+     "type": "string",
+     "description": "Legislation identifier"
+    },
+    "article": {
+     "type": "string",
+     "description": "Article number (e.g. '6', '52')"
+    }
+   },
+   "required": [
+    "legislationId",
+    "article"
+   ],
+   "additionalProperties": false,
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
+  }
+ },
+ {
+  "name": "lexicite_check_deadlines",
+  "description": "Check compliance deadlines for a legislation. Returns all deadlines with status and the next upcoming milestone.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "legislationId": {
+     "type": "string",
+     "description": "Legislation identifier"
+    },
+    "onlyUpcoming": {
+     "type": "boolean",
+     "default": false,
+     "description": "If true, only return future deadlines"
+    }
+   },
+   "required": [
+    "legislationId"
+   ],
+   "additionalProperties": false,
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
+  }
+ },
+ {
+  "name": "lexicite_answer_question",
+  "description": "Answer a question about a legislation using semantic search over the FAQ knowledge base.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "legislationId": {
+     "type": "string",
+     "description": "Legislation identifier"
+    },
+    "question": {
+     "type": "string",
+     "description": "The question to answer"
+    }
+   },
+   "required": [
+    "legislationId",
+    "question"
+   ],
+   "additionalProperties": false,
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
+  }
+ },
+ {
+  "name": "lexicite_run_assessment",
+  "description": "Run a compliance assessment (e.g. conformity assessment, FRIA) with provided inputs.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "legislationId": {
+     "type": "string",
+     "description": "Legislation identifier"
+    },
+    "assessmentId": {
+     "type": "string",
+     "description": "Assessment identifier (e.g. 'conformity-assessment')"
+    },
+    "input": {
+     "type": "object",
+     "additionalProperties": {},
+     "description": "Assessment input fields"
+    }
+   },
+   "required": [
+    "legislationId",
+    "assessmentId",
+    "input"
+   ],
+   "additionalProperties": false,
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
+  }
+ },
+ {
+  "name": "lexicite_list_legislations",
+  "description": "List all available legislations in the database.",
+  "inputSchema": {
+   "$schema": "http://json-schema.org/draft-07/schema#",
+   "type": "object",
+   "properties": {}
+  },
+  "execution": {
+   "taskSupport": "forbidden"
+  }
+ },
+ {
+  "name": "lexicite_generate_audit_report",
+  "description": "Generate a complete compliance assessment report for an AI system — includes classification, obligations, assessments, penalties, deadlines, and recommendations",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "legislationId": {
+     "type": "string",
+     "default": "eu-ai-act",
+     "description": "Legislation to assess against"
+    },
+    "systemDescription": {
+     "type": "string",
+     "description": "Description of the AI system"
+    },
+    "role": {
+     "type": "string",
+     "enum": [
+      "provider",
+      "deployer",
+      "unknown"
+     ],
+     "default": "unknown",
+     "description": "Role in the AI value chain"
+    },
+    "signals": {
+     "type": "object",
+     "additionalProperties": {},
+     "description": "Structured classification signals"
+    },
+    "annualTurnoverEur": {
+     "type": "number",
+     "description": "Annual global turnover in EUR"
+    },
+    "isSme": {
+     "type": "boolean",
+     "description": "SME/startup status"
+    },
+    "enhanced": {
+     "type": "boolean",
+     "description": "Enhance with AI-powered analysis"
+    }
+   },
+   "required": [
+    "systemDescription"
+   ],
+   "additionalProperties": false,
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
+  }
+ },
+ {
+  "name": "lexicite_get_article_history",
+  "description": "Retrieve the full revision history of an article, including current text and all prior superseded versions.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "articleId": {
+     "type": "string",
+     "description": "Article identifier (e.g. 'eu-ai-act-art-5')"
+    }
+   },
+   "required": [
+    "articleId"
+   ],
+   "additionalProperties": false,
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
+  }
+ },
+ {
+  "name": "lexicite_get_derivation_chain",
+  "description": "Retrieve the source articles an obligation derives from. Returns the obligation ID and the verbatim source articles it paraphrases.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "obligationId": {
+     "type": "string",
+     "description": "Obligation identifier (e.g. 'eu-ai-act-obl-provider-hr-risk-mgmt')"
+    }
+   },
+   "required": [
+    "obligationId"
+   ],
+   "additionalProperties": false,
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
+  }
+ },
+ {
+  "name": "lexicite_get_article_extracts",
+  "description": "Retrieve the typed facts deterministically extracted from an article's verbatim text (fine amounts, percentages, dates, cross-refs, 'shall' clauses). All extracts are AUTHORITATIVE.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "articleId": {
+     "type": "string",
+     "description": "Article identifier (e.g. 'eu-ai-act-art-99')"
+    },
+    "extractType": {
+     "type": "string",
+     "enum": [
+      "fine_amount_eur",
+      "turnover_percentage",
+      "date",
+      "article_cross_ref",
+      "annex_cross_ref",
+      "shall_clause",
+      "annex_item"
+     ],
+     "description": "Optional filter by extract type"
+    }
+   },
+   "required": [
+    "articleId"
+   ],
+   "additionalProperties": false,
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
+  }
+ },
+ {
+  "name": "lexicite_search_case_law",
+  "description": "Hybrid (full-text + semantic) search across US case law (court opinions). Citation-shaped queries (e.g. '410 U.S. 113') resolve by exact match first.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "query": {
+     "type": "string",
+     "minLength": 1
+    },
+    "jurisdictions": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "courts": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "decisionDateFrom": {
+     "type": "string",
+     "format": "date-time"
+    },
+    "decisionDateTo": {
+     "type": "string",
+     "format": "date-time"
+    },
+    "k": {
+     "type": "integer",
+     "exclusiveMinimum": 0,
+     "maximum": 50,
+     "default": 10
+    }
+   },
+   "required": [
+    "query"
+   ],
+   "additionalProperties": false,
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
+  }
+ },
+ {
+  "name": "lexicite_search_legislative_documents",
+  "description": "Hybrid (full-text + semantic) search across Federal Register rules/notices and Congress.gov/Open States bills. Citation-shaped queries resolve by exact match first.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "query": {
+     "type": "string",
+     "minLength": 1
+    },
+    "jurisdictions": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "docTypes": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "publishedDateFrom": {
+     "type": "string",
+     "format": "date-time"
+    },
+    "publishedDateTo": {
+     "type": "string",
+     "format": "date-time"
+    },
+    "licence": {
+     "type": "string"
+    },
+    "k": {
+     "type": "integer",
+     "exclusiveMinimum": 0,
+     "maximum": 50,
+     "default": 10
+    }
+   },
+   "required": [
+    "query"
+   ],
+   "additionalProperties": false,
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
+  }
+ },
+ {
+  "name": "lexicite_search_regulatory_data",
+  "description": "Vector search across SEC EDGAR filings and openFDA records. NOT primary law — this is compliance reference data (INV-28); never presented as statute, regulation, or case law.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "query": {
+     "type": "string",
+     "minLength": 1
+    },
+    "sources": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "e.g. 'sec' | 'fda'"
+    },
+    "recordTypes": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "recordDateFrom": {
+     "type": "string",
+     "format": "date-time"
+    },
+    "recordDateTo": {
+     "type": "string",
+     "format": "date-time"
+    },
+    "k": {
+     "type": "integer",
+     "exclusiveMinimum": 0,
+     "maximum": 50,
+     "default": 10
+    }
+   },
+   "required": [
+    "query"
+   ],
+   "additionalProperties": false,
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
+  }
+ },
+ {
+  "name": "badfaith_get_jurisdiction",
+  "description": "Get the full bad-faith insurance law profile for a US state/DC/territory: verbatim provisions (regulation, bad faith, damages, statute of limitations) and their citations.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "state": {
+     "type": "string",
+     "description": "State code (e.g. 'AL') or name (e.g. 'Alabama')"
+    }
+   },
+   "required": [
+    "state"
+   ],
+   "additionalProperties": false,
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
+  }
+ },
+ {
+  "name": "badfaith_search",
+  "description": "Hybrid (full-text + semantic) search across the 55-jurisdiction bad-faith insurance law survey.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "query": {
+     "type": "string"
+    },
+    "jurisdictions": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "Restrict to these state codes"
+    },
+    "category": {
+     "type": "string",
+     "enum": [
+      "regulation",
+      "bad_faith",
+      "damages",
+      "statute_of_limitations"
+     ]
+    },
+    "k": {
+     "type": "integer",
+     "exclusiveMinimum": 0,
+     "maximum": 100
+    }
+   },
+   "required": [
+    "query"
+   ],
+   "additionalProperties": false,
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
+  }
+ },
+ {
+  "name": "badfaith_compare",
+  "description": "Compare how multiple states treat a bad-faith insurance topic — an aligned matrix of the best-matching passage per state.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "states": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "minItems": 1
+    },
+    "topic": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "states",
+    "topic"
+   ],
+   "additionalProperties": false,
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
+  }
+ },
+ {
+  "name": "badfaith_statute_of_limitations",
+  "description": "Get the statute-of-limitations years (when derivable) and supporting citation for a state's bad-faith claims.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "state": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "state"
+   ],
+   "additionalProperties": false,
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
+  }
+ },
+ {
+  "name": "badfaith_find_cases",
+  "description": "Find case/statute citations relevant to a topic, optionally scoped to one jurisdiction.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "topic": {
+     "type": "string"
+    },
+    "jurisdiction": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "topic"
+   ],
+   "additionalProperties": false,
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
+  }
+ },
+ {
+  "name": "badfaith_check_element",
+  "description": "Check a specific element (category) of a state's bad-faith law — e.g. its damages rule or statute of limitations — or the full profile if the element isn't one of the four fixed categories.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "state": {
+     "type": "string"
+    },
+    "element": {
+     "type": "string",
+     "description": "One of: regulation | bad_faith | damages | statute_of_limitations"
+    }
+   },
+   "required": [
+    "state",
+    "element"
+   ],
+   "additionalProperties": false,
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
+  }
+ },
+ {
+  "name": "badfaith_search_statutes",
+  "description": "Search the verbatim text of US state insurance bad-faith statutes (unfair claims practices acts, bad-faith and attorney-fee statutes, punitive damages, limitation periods) stored from official state sources. Supports quoted phrases, OR and -exclusions. Returns citation, matching passage, official source URL and when the text was last checked.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "query": {
+     "type": "string",
+     "minLength": 1,
+     "description": "What to look for, e.g. 'unreasonable delay attorney fees'"
+    },
+    "jurisdictions": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "Two-letter state codes to limit to, e.g. ['CA','TX']"
+    },
+    "k": {
+     "type": "integer",
+     "exclusiveMinimum": 0,
+     "maximum": 50,
+     "description": "Number of results (default 10)"
+    }
+   },
+   "required": [
+    "query"
+   ],
+   "additionalProperties": false,
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
+  }
+ },
+ {
+  "name": "badfaith_get_statute",
+  "description": "Get the verbatim text of a state statute section, with its official source URL and when it was last checked against that source. Without a number, lists the state's stored sections.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "state": {
+     "type": "string",
+     "minLength": 2,
+     "description": "Two-letter state code, e.g. 'CA'"
+    },
+    "number": {
+     "type": "string",
+     "description": "Section number as cited, e.g. '790.03' or '17:29B-4'"
+    }
+   },
+   "required": [
+    "state"
+   ],
+   "additionalProperties": false,
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
+  }
+ },
+ {
+  "name": "badfaith_verify_quote",
+  "description": "Check that a quotation appears word for word in a stored state statute or cited court opinion (ignoring case, spacing, curly quotes and dashes; an ellipsis may stand for omitted words). Use before relying on a quote. Returns each document containing it, with context and source URL.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "quote": {
+     "type": "string",
+     "minLength": 1,
+     "description": "The quoted words"
+    },
+    "jurisdictions": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "Two-letter state codes to limit to, e.g. ['CA','TX']"
+    }
+   },
+   "required": [
+    "quote"
+   ],
+   "additionalProperties": false,
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
+  }
+ }
+]

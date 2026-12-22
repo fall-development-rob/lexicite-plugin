@@ -1,0 +1,13 @@
+{
+  "name": "lexicite",
+  "version": "0.1.0",
+  "description": "Verbatim, source-linked legal research for Claude Code: US insurance bad-faith law by state, EU/UK/US federal/offshore regulation, citation checks. Connects to the hosted Lexicite MCP server; no local server.",
+  "author": {
+    "name": "fall-development-rob",
+    "url": "https://github.com/fall-development-rob"
+  },
+  "homepage": "https://lexicite.com",
+  "repository": "https://github.com/fall-development-rob/lexicite-plugin",
+  "license": "UNLICENSED",
+  "keywords": ["legal", "insurance", "bad-faith", "regulation", "citations", "mcp"]
+}

@@ -1,0 +1,15 @@
+{
+  "name": "lexicite",
+  "description": "Lexicite: verbatim, source-linked legal data for AI agents.",
+  "owner": {
+    "name": "fall-development-rob",
+    "url": "https://github.com/fall-development-rob"
+  },
+  "plugins": [
+    {
+      "name": "lexicite",
+      "source": "./plugin",
+      "description": "Research US insurance bad-faith law, EU/UK/US/offshore regulation and citations through the Lexicite MCP server. Quotes only what the tools return."
+    }
+  ]
+}
