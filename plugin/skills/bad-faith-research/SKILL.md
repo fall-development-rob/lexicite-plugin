@@ -18,6 +18,8 @@ Use only the `lexicite` MCP server. Every statement of law in your answer must c
 - `badfaith_search`: hybrid search over the 55-jurisdiction survey.
 - `badfaith_find_cases`: case and statute citations for a topic, optionally for one jurisdiction.
 - `lexicite_search_case_law`: search court opinions; citation-shaped queries match exactly first.
+- `lexicite_search_case_index`: search all published US case law by name, citation or holding; ranked by how often each case is cited.
+- `lexicite_get_case_treatment`: treatment signals for one case (later opinions that overruled, abrogated, superseded, criticized or questioned it), each with the citing case and its own sentence.
 - `badfaith_verify_quote`: confirm a quotation appears word for word.
 
 ## Workflow
@@ -26,6 +28,7 @@ Use only the `lexicite` MCP server. Every statement of law in your answer must c
 2. For a single state: start with `badfaith_get_jurisdiction`, then `badfaith_search_statutes` and `badfaith_get_statute` for the operative text.
 3. For several states: `badfaith_compare`, then `badfaith_get_statute` for each section you rely on.
 4. For cases: `badfaith_find_cases`, then `lexicite_search_case_law` to read the opinion text. A citation that only appears in a survey passage is a pointer, not a checked opinion; say so.
+   Before relying on a case, run `lexicite_get_case_treatment` and report any negative signal with the treating case and its sentence. These are signals, not a citator: no signal does not mean the case is still good law, so never say it is; tell the user to confirm with a citator.
 5. Before quoting anything, run `badfaith_verify_quote` on the exact words you intend to quote.
 
 ## Answer format

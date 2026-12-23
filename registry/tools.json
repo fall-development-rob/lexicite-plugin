@@ -152,7 +152,7 @@
  },
  {
   "name": "lexicite_get_article",
-  "description": "Retrieve a specific article by number from a legislation.",
+  "description": "Retrieve a specific article by number from a legislation. Includes citedBy: how many court opinions in the corpus cite it (list them with lexicite_get_citing_cases).",
   "inputSchema": {
    "type": "object",
    "properties": {
@@ -403,7 +403,54 @@
  },
  {
   "name": "lexicite_search_case_law",
-  "description": "Hybrid (full-text + semantic) search across US case law (court opinions). Citation-shaped queries (e.g. '410 U.S. 113') resolve by exact match first.",
+  "description": "Hybrid (full-text + semantic) search across US case law (court opinions). Citation-shaped queries (e.g. '410 U.S. 113') resolve by exact match first. Covers the cases whose full text is stored; for nearly all other precedential US cases use lexicite_search_case_index.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "query": {
+     "type": "string",
+     "minLength": 1
+    },
+    "jurisdictions": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "courts": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "decisionDateFrom": {
+     "type": "string",
+     "format": "date-time"
+    },
+    "decisionDateTo": {
+     "type": "string",
+     "format": "date-time"
+    },
+    "k": {
+     "type": "integer",
+     "exclusiveMinimum": 0,
+     "maximum": 50,
+     "default": 10
+    }
+   },
+   "required": [
+    "query"
+   ],
+   "additionalProperties": false,
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
+  }
+ },
+ {
+  "name": "lexicite_search_case_index",
+  "description": "Search the case-law index: nearly all precedential US case law (federal and state), found by case name, reporter citation (e.g. '410 U.S. 113') or what later courts said it held. Results carry the court, date, docket number, citations, how many opinions cite the case (citingCount), up to three holdings (parentheticals written by later courts) and a CourtListener link, plus negativeTreatment: treatment signals read automatically from later opinions (their parentheticals and the sentences around their citations) saying the case was overruled, abrogated, superseded, disapproved, questioned, criticized, limited, reversed or vacated. Signals are not a citator: they may be partial or mistaken, and a case with no signal has NOT been found to be good law. Use lexicite_get_case_treatment for every signal on one case. The index holds NO opinion text: each result says fullTextAvailable, and when false the opinion must be read at courtlistenerUrl. Use lexicite_search_case_law for the cases whose text is stored.",
   "inputSchema": {
    "type": "object",
    "properties": {
@@ -500,7 +547,7 @@
  },
  {
   "name": "lexicite_search_regulatory_data",
-  "description": "Vector search across SEC EDGAR filings and openFDA records. NOT primary law — this is compliance reference data (INV-28); never presented as statute, regulation, or case law.",
+  "description": "Search SEC EDGAR filings, openFDA records and sanctions lists (OFAC SDN/Consolidated, UK Sanctions List, EU consolidated financial sanctions). NOT primary law — this is compliance reference data (INV-28); never presented as statute, regulation, or case law. Sanctions hits are NAME MATCHES ONLY, not a compliance determination: each carries a `notice` saying so, and the match must be confirmed against the official list.",
   "inputSchema": {
    "type": "object",
    "properties": {
@@ -513,7 +560,7 @@
      "items": {
       "type": "string"
      },
-     "description": "e.g. 'sec' | 'fda'"
+     "description": "e.g. 'sec' | 'fda' | 'sanctions-ofac' | 'sanctions-uk' | 'sanctions-eu'"
     },
     "recordTypes": {
      "type": "array",
@@ -741,7 +788,7 @@
  },
  {
   "name": "badfaith_get_statute",
-  "description": "Get the verbatim text of a state statute section, with its official source URL and when it was last checked against that source. Without a number, lists the state's stored sections.",
+  "description": "Get the verbatim text of a state statute section, with its official source URL and when it was last checked against that source. Without a number, lists the state's stored sections. Each section has an articleId and citedBy, the number of court opinions in the corpus that cite it (list them with lexicite_get_citing_cases).",
   "inputSchema": {
    "type": "object",
    "properties": {
@@ -787,6 +834,69 @@
    "required": [
     "quote"
    ],
+   "additionalProperties": false,
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
+  }
+ },
+ {
+  "name": "lexicite_get_citing_cases",
+  "description": "List the court opinions in the corpus that cite a statute or regulation section (notes of decisions): case name, court, date, a link to the opinion, and a verbatim snippet of the opinion around the citation, with the offset of that snippet in the opinion text. Found by deterministic citation matching, never generated; a section no opinion cites returns none. Each case may carry negativeTreatment: treatment signals read automatically from later opinions saying the case was overruled, superseded, questioned, limited and so on, so you can see whether a note of decision may have been undermined. These are signals, not a citator: a case without one has NOT been found to be good law, and a signal may be partial; check lexicite_get_case_treatment and the cited text before relying. Take articleId from lexicite_get_article or badfaith_get_statute.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "articleId": {
+     "type": "string",
+     "minLength": 1,
+     "description": "Article identifier, e.g. 'fl-bad-faith-statutes-s-624.155'"
+    },
+    "limit": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 100,
+     "description": "Cases per page (default 20)"
+    },
+    "offset": {
+     "type": "integer",
+     "minimum": 0,
+     "description": "Cases to skip (default 0)"
+    }
+   },
+   "required": [
+    "articleId"
+   ],
+   "additionalProperties": false,
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "execution": {
+   "taskSupport": "forbidden"
+  }
+ },
+ {
+  "name": "lexicite_get_case_treatment",
+  "description": "Any negative treatment for this case? Returns the treatment signals stored for one case of the case-law index: each says the case was overruled, abrogated, superseded, disapproved, questioned, criticized, limited, reversed or vacated, with the kind, the strength (explicit: the sentence says so outright; implied: softer wording, or the treating court is not a higher authority), whether it is partial (in part, on other grounds), the later opinion that said it with a verbatim snippet of its sentence and a CourtListener link, and the case said to have done the treating. Explicit signals come first, then the newest. Treatment signals are read automatically from later opinions by pattern matching (at most ten per kind, and only from opinions the index could read): this is NOT a citator, and no signal does NOT mean the case is good law. Verify each snippet before relying. Give a clusterId (from lexicite_search_case_index) or a reporter citation such as '410 U.S. 113'.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "clusterId": {
+     "type": "integer",
+     "exclusiveMinimum": 0,
+     "description": "CourtListener cluster id, as returned by lexicite_search_case_index"
+    },
+    "citation": {
+     "type": "string",
+     "minLength": 1,
+     "description": "Reporter citation, e.g. '410 U.S. 113'"
+    },
+    "limit": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 100,
+     "description": "Signals to return (default 25)"
+    }
+   },
    "additionalProperties": false,
    "$schema": "http://json-schema.org/draft-07/schema#"
   },
